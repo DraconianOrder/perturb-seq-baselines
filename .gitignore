@@ -1,5 +1,6 @@
 # Project-specific
 data/**
+figs/**
 
 # Python-generated files
 __pycache__/
