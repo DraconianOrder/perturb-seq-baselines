@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt
 import scipy
 import anndata
 
+from src.data import check_guide_columns
+
 adata = pt.dt.norman_2019()
 
 # counting unique singles and cells per single
@@ -41,3 +43,8 @@ print(t.value_counts())
 print(t.value_counts().get(float(2), 0))
 print(adata.obs["perturbation_name"].value_counts())
 print(adata.obs["perturbation_name"].value_counts().get("control", 0))
+
+# confirm cell by cell that the guide indicator columns agree with perturbation_name:
+# values only 0/1, 0 active guides <=> control, 1 <=> single (its own gene), 2 <=> double
+check_guide_columns(adata)
+print("guide columns agree with perturbation_name")
