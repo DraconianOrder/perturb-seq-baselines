@@ -12,3 +12,6 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Windows-generated files
+*Zone.Identifier
