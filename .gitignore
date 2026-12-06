@@ -1,6 +1,7 @@
 # Project-specific
 data/**
 figs/**
+results/stage1.npz
 
 # Python-generated files
 __pycache__/
