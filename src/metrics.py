@@ -67,5 +67,8 @@ def paired_difference(per_pert, method, reference, metric, n_boot=2000, seed=0) 
 	table = per_pert[per_pert["method"].isin([method, reference])].groupby(["perturbation", "method"])[metric].mean().unstack()
 	diff = (table[method] - table[reference]).to_numpy()
 	mean, lo, hi = bootstrap_ci(diff, n_boot=n_boot, seed=seed)
-	better = np.mean(diff < 0) if metric.startswith("mse") else np.mean(diff > 0)  # share of perturbations where method wins
-	return mean, lo, hi, float(better)
+	# share of perturbations the method wins, and the share it ties exactly (e.g. an MLP whose best epoch was 0 for every
+	# seed predicts exactly the mean baseline); ties are neither wins nor losses
+	tie = np.abs(diff) < 1e-12
+	win = (diff < 0) if metric.startswith("mse") else (diff > 0)
+	return mean, lo, hi, float(np.mean(win & ~tie)), float(np.mean(tie))

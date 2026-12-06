@@ -106,10 +106,10 @@ def main(argv=None) -> None:
 	paired = []
 	for method in [m for m in ("linear", "linear_shuffled", "mlp", "mlp_shuffled") if m in set(per_pert["method"])]:
 		for metric in ("pearson_without_target", "pearson_top20_without_target", "mse_without_target"):
-			d, lo, hi, better = metrics.paired_difference(per_pert, method, "mean", metric, seed=args.seed)
-			paired.append({"method": method, "reference": "mean", "metric": metric, "diff": d, "ci_low": lo, "ci_high": hi, "share_better": better})
+			d, lo, hi, better, tied = metrics.paired_difference(per_pert, method, "mean", metric, seed=args.seed)
+			paired.append({"method": method, "reference": "mean", "metric": metric, "diff": d, "ci_low": lo, "ci_high": hi, "share_better": better, "share_tied": tied})
 			f = ".2e" if metric.startswith("mse") else ".3f"
-			print(f"  {method:<16} {metric:<30} {d:+{f}} [{lo:+{f}}, {hi:+{f}}]   better on {better:.0%} of perturbations")
+			print(f"  {method:<16} {metric:<30} {d:+{f}} [{lo:+{f}}, {hi:+{f}}]   better on {better:.0%}, tied on {tied:.0%} of perturbations")
 	pd.DataFrame(paired).to_csv(out / f"baselines_paired_{args.gene_set}.csv", index=False)
 
 	print(f"\nsaved results to {out}/")
