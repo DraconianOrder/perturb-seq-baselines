@@ -64,6 +64,7 @@ Using the gene set derived from the control cells gives similar results (linear 
 ## Limitations
 
 - The analysis is limited to one dataset, one cell line (K562), one type of perturbation (CRISPRa), and 105 perturbations. Each model is trained on only 84 perturbations.
+- The Norman 2019 Perturb-seq dataset targets genes involved in cell cycle and growth, so systematic differences between control and perturbed cells due to phase-composition differences are expected (see Viñas Torné *et al.* 2026). This project did not separate phase-composition shifts from within-phase expression changes.
 - A perturbation is described only by the response pattern of its target gene in the same dataset. No prior knowledge (pathways, interaction networks, or gene embeddings derived from other datasets) is incorporated. Such information may be necessary to predict perturbations with effects opposite to the common response.
 - Hyperparameters are fixed rather than optimised (10 PCA components, ridge penalty of 0.1, MLP size and learning rate). Optimising the ridge penalty using the validation set would serve a similar purpose to early stopping in the MLP and would likely result in predictions closer to those of the mean baseline.
 - The highly variable genes provided in the dataset were selected using all cells, including those of the held-out perturbations. However, selecting genes based on the control cells alone accounts for this and leads to the same conclusions.
@@ -104,3 +105,4 @@ results/          tables, per-perturbation CSVs, split files and figures
 
 - Norman, T. M. *et al*. Exploring genetic interaction manifolds constructed from rich single-cell phenotypes. *Science* **365**, 786–793 (2019). https://doi.org/10.1126/science.aax4438
 - Ahlmann-Eltze, C., Huber, W. & Anders, S. Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines. *Nat Methods* **22**, 1657–1661 (2025). https://doi.org/10.1038/s41592-025-02772-6
+- Viñas Torné, R., Wiatrak, M., Piran, Z. *et al.* Systema: a framework for evaluating genetic perturbation response prediction beyond systematic variation. *Nat Biotechnol* **44**, 1050–1059 (2026). https://doi.org/10.1038/s41587-025-02777-8
