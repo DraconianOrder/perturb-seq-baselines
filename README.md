@@ -1,8 +1,8 @@
 # Predicting the effects of unseen CRISPRa perturbations with linear and neural models
 ## Summary
-This project evaluates a low-rank linear model and a small neural network (MLP) in predicting gene expression changes following unseen single-gene perturbations, using the Norman et al. (2019) Perturb-seq dataset. Neither model improves on a baseline which predicts the mean effect of the training perturbations. For the MLP, the paired difference in Pearson r relative to the mean baseline is +0.002 [−0.002, +0.006]. The linear model shows no improvement in correlation (−0.017 [−0.039, +0.003]) and has a higher MSE (+2.8e-4 [+6e-6, +7.5e-4]). For both models, using the correct rather than shuffled target genes does not improve prediction. The poorest predictions are for perturbations whose effects are opposite to the response common to most perturbations.
+This project evaluates a low-rank linear model and a small neural network (MLP) in predicting gene expression changes following unseen single-gene perturbations, using the [Norman et al. (2019)](https://doi.org/10.1126/science.aax4438) Perturb-seq dataset. Neither model improves on a baseline which predicts the mean effect of the training perturbations. For the MLP, the paired difference in Pearson r relative to the mean baseline is +0.002 [−0.002, +0.006]. The linear model shows no improvement in correlation (−0.017 [−0.039, +0.003]) and has a higher MSE (+2.8e-4 [+6e-6, +7.5e-4]). For both models, using the correct rather than shuffled target genes does not improve prediction. The poorest predictions are for perturbations whose effects are opposite to the response common to most perturbations.
 
-These results are consistent with those of Ahlmann-Eltze, Huber and Anders (2025), who found that even larger deep-learning models did not outperform simple baselines.
+These results are consistent with those of [Ahlmann-Eltze, Huber and Anders (2025)](https://doi.org/10.1038/s41592-025-02772-6), who found that even larger deep-learning models did not outperform simple baselines.
 
 ![Per-perturbation error against effect size](results/figure_error_vs_effect_provided.png)
 
@@ -14,7 +14,7 @@ Given a gene which was not perturbed in the training data, can the effect of act
 
 ## Data
 
-The dataset used is from Norman et al. (2019): CRISPR activation (CRISPRa) in K562 cells, with gene expression measured by single-cell RNA-seq, loaded using `pertpy.data.norman_2019()` (111,255 cells × 19,018 genes). This project uses the 105 single-gene perturbations (113 to 1,954 cells per perturbation) and 11,835 control cells, but not the 131 double perturbations.
+The dataset used is from Norman et al. (2019) -  CRISPR activation (CRISPRa) in K562 cells, with gene expression measured by single-cell RNA-seq, loaded using `pertpy.data.norman_2019()` (111,255 cells × 19,018 genes). This project uses the 105 single-gene perturbations (113 to 1,954 cells per perturbation) and 11,835 control cells, but not the 131 double perturbations.
 
 ## Method
 
@@ -47,6 +47,22 @@ Using the gene set derived from the control cells gives similar results (linear 
 
 **Performance of the MLP relative to the mean baseline.** The best epoch was typically between 0 and 30 out of a maximum of 3,000. Due to early stopping, the MLP therefore remained close to its initial predictions (the mean baseline). This suggests that little of what it learnt from the target-gene input generalised to unseen perturbations. The linear model, on the other hand, does not use early stopping and applies the full fitted adjustment, including noise.
 
+## Extra: checking if doubles are additive
+The dataset contained 131 double perturbations, all of which had both singles also within the dataset. To explore how each pair of genes might interact with each other, we can compare the observed effect of each double to the sum of the effects of the constituent singles. The observed effect of the double `A+B` is found by `change(A+B) = mean(A+B cells) - mean(control cells)`. The additive prediction is found by `change(A) + change(B)`.
+
+![Double perturbations versus additive prediction](results/doubles_additive.png)
+
+| per double | median | range |
+|---|---|---|
+| Pearson(observed, additive) | 0.917 | 0.365 to 0.977 |
+| slope c in observed ≈ c × additive | 0.851 | 0.340 to 1.547 |
+
+- **Additivity explains most of the shape** of a double's response (median Pearson 0.92), but **most doubles have a weaker repsonse** than the additive prediction (74% have slope < 1)
+- The **strongest predicted doubles** are the furthest below y = x. Since noise affects weak doubles more (and tends to shift points below the line), this suggests this could be due to a saturating response rather than purely noise.
+- The doubles **above y = x** match the neomorphic (CBFA2T3+FEV) and CBL-module synergistic interactions (CNN1+UBASH3A, CBL+UBASH3A, PTPN12+UBASH3A) reported by [Norman et al. (2019)](https://doi.org/10.1126/science.aax4438).
+
+Results for each double are in `results/doubles_additive.csv`.
+
 ## Failure analysis
 
 - **Perturbation effect size.** Pearson r increases with effect size (Spearman ρ ≈ +0.44, p < 1e-5). For the mean baseline, the mean correlation is 0.38 for the weaker half of perturbations and 0.60 for the stronger half. This is likely due to the greater contribution of noise to weaker perturbation effects.
@@ -70,7 +86,8 @@ Using the gene set derived from the control cells gives similar results (linear 
 - The highly variable genes provided in the dataset were selected using all cells, including those of the held-out perturbations. However, selecting genes based on the control cells alone accounts for this and leads to the same conclusions.
 - Effects are calculated from the mean expression across cells (pseudobulk), so heterogeneity within perturbation groups is not accounted for. The 20 genes with the largest true changes in expression are used as an approximation to a differential expression test.
 - Confidence intervals account for resampling of perturbations but not for variation in the cross-validation partition, which is generated using a single fixed seed.
-- Double perturbations, and the additive baseline for them, are not evaluated.
+- Doubles analysis has no confidence intervals, and the slope is biased slightly below 1 due to the extra noise from summing two singles.
+- No model is trained to predict held-out doubles.
 
 ## Reproducing the results
 
@@ -95,6 +112,7 @@ src/metrics.py    per-perturbation metrics, bootstrap confidence intervals, pair
 src/run.py        fits every model on every fold, runs the sanity checks, saves results
 src/analysis.py   per-perturbation table, failure analysis, figure
 src/report.py     writes results/results_table.md
+src/doubles.py    tests if doubles are additive, writes results/doubles_additive.csv
 reproduce.sh      runs everything, in order, with one command
 pyproject.toml    dependencies and pytest settings
 tests/            unit tests (pytest, synthetic data) and checks on the real data (scripts)

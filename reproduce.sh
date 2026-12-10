@@ -10,3 +10,4 @@ for gene_set in provided controls; do
 	python -m src.analysis --gene-set "$gene_set"  # per-perturbation table, failure analysis, figure
 done
 python -m src.report  # results/results_table.md
+python -m src.doubles  # doubles vs additive baseline (extra)
